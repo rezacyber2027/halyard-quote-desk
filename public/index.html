@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halyard Freight · Quote Desk</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v22M16 5l9 16H16M16 9l-7 12h7M5 25h22l-3 4H8z"/></svg>
+      <div>
+        <h1>Halyard Freight</h1>
+        <p class="sub">Quote Desk</p>
+      </div>
+    </div>
+    <div id="storage-status" class="storage-status" role="status" aria-live="polite"></div>
+  </header>
+
+  <div id="storage-banner" class="banner" role="alert" hidden></div>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="paste-title">
+      <div class="panel-head">
+        <h2 id="paste-title">1. Paste the email</h2>
+        <div class="samples">
+          <span>Practice:</span>
+          <button type="button" class="link" data-sample="0">Sample A</button>
+          <button type="button" class="link" data-sample="1">Sample B</button>
+          <button type="button" class="link" data-sample="2">Sample C</button>
+        </div>
+      </div>
+      <label class="sr-only" for="email">Quote request email</label>
+      <textarea id="email" spellcheck="false" placeholder="Paste the whole quote request email here, headers and all."></textarea>
+      <div class="actions">
+        <button type="button" id="read-btn" class="primary">Read email</button>
+        <button type="button" id="clear-email-btn" class="ghost">Clear</button>
+      </div>
+      <p class="hint">Pasting an email reads it straight away. Edited it? Press Ctrl+Enter or click Read email.</p>
+
+      <div class="phone-entry">
+        <h3 id="phone-title">Shipper phoned instead?</h3>
+        <p class="hint">Type what they told you. Both ZIP codes are needed. A blank pickup date shows as Missing; the trailer type can be left as Not sure yet. Nothing is sent anywhere.</p>
+        <form id="phone-form" aria-labelledby="phone-title" autocomplete="off" novalidate>
+          <div class="pf-row">
+            <label for="pf-pickupZip">Pickup ZIP code</label>
+            <input id="pf-pickupZip" name="pickupZip" type="text" inputmode="numeric" maxlength="10" placeholder="5 digits" aria-describedby="pf-pickupZip-error">
+            <p id="pf-pickupZip-error" class="field-error" hidden></p>
+          </div>
+          <div class="pf-row">
+            <label for="pf-deliveryZip">Delivery ZIP code</label>
+            <input id="pf-deliveryZip" name="deliveryZip" type="text" inputmode="numeric" maxlength="10" placeholder="5 digits" aria-describedby="pf-deliveryZip-error">
+            <p id="pf-deliveryZip-error" class="field-error" hidden></p>
+          </div>
+          <div class="pf-row">
+            <label for="pf-pickupDate">Pickup date</label>
+            <input id="pf-pickupDate" name="pickupDate" type="date" aria-describedby="pf-pickupDate-error">
+            <p id="pf-pickupDate-error" class="field-error" hidden></p>
+          </div>
+          <div class="pf-row">
+            <label for="pf-trailer">Trailer type</label>
+            <select id="pf-trailer" name="trailer" aria-describedby="pf-trailer-error">
+              <option value="">Not sure yet</option>
+              <option>Dry van</option>
+              <option>Reefer</option>
+              <option>Flatbed</option>
+              <option>Step deck</option>
+              <option>Other</option>
+            </select>
+            <p id="pf-trailer-error" class="field-error" hidden></p>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">Add phone request</button>
+          </div>
+          <p id="pf-status" class="pf-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="details-title">
+      <div class="panel-head">
+        <h2 id="details-title">2. Check the details</h2>
+        <span id="missing-count" class="count"></span>
+      </div>
+      <p class="hint">The desk fills these in from the email. Anything the email doesn't say is marked <span class="pill missing">Missing</span>. You can fix any field before adding it.</p>
+      <form id="details" autocomplete="off" novalidate>
+        <div class="field" data-field="pickup">
+          <label for="f-pickup">Pickup</label>
+          <input id="f-pickup" name="pickup" type="text">
+          <span class="pill missing" hidden>Missing</span>
+        </div>
+        <div class="field" data-field="delivery">
+          <label for="f-delivery">Delivery</label>
+          <input id="f-delivery" name="delivery" type="text">
+          <span class="pill missing" hidden>Missing</span>
+        </div>
+        <div class="field" data-field="weight">
+          <label for="f-weight">Weight</label>
+          <input id="f-weight" name="weight" type="text">
+          <span class="pill missing" hidden>Missing</span>
+        </div>
+        <div class="field" data-field="pickupDate">
+          <label for="f-pickupDate">Pickup date</label>
+          <input id="f-pickupDate" name="pickupDate" type="text">
+          <span class="pill missing" hidden>Missing</span>
+        </div>
+        <div class="actions">
+          <button type="submit" id="add-btn" class="primary" disabled>Add to queue</button>
+        </div>
+        <p class="hint">Shortcut: Ctrl+Enter in any field adds it to the queue. Queue items with missing details get a Copy follow-up button.</p>
+      </form>
+    </section>
+
+    <section class="panel queue-panel" aria-labelledby="queue-title">
+      <div class="panel-head">
+        <h2 id="queue-title">Quote queue <span id="queue-count" class="count"></span></h2>
+        <button type="button" id="clear-queue-btn" class="ghost danger" hidden>Clear queue</button>
+      </div>
+      <p id="queue-empty" class="empty">No requests yet. Read an email and add it to the queue.</p>
+      <ol id="queue" class="queue"></ol>
+    </section>
+  </main>
+
+  <script src="/parser.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
